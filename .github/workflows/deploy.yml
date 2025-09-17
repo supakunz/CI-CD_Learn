@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 18  # ติดตั้ง Node.js เวอร์ชัน 18
+          node-version: 22  # ติดตั้ง Node.js เวอร์ชัน 18
 
       - name: Install dependencies
         run: npm install  # ติดตั้ง package ทั้งหมดจาก package.json
