@@ -1,0 +1,51 @@
+name: Deploy Vite project to GitHub Pages  # ชื่อ workflow
+
+# trigger workflow เมื่อมีการ push ไปที่ branch main
+on:
+  push:
+    branches: [ "main" ]
+
+# กำหนดสิทธิ์ให้ workflow ใช้ GitHub API
+permissions:
+  contents: read   # อ่านโค้ดใน repo
+  pages: write     # เขียน/deploy GitHub Pages
+  id-token: write  # สำหรับ authenticate action
+
+jobs:
+  # job แรก: build project
+  build:
+    runs-on: ubuntu-latest  # ใช้ runner Ubuntu ล่าสุด
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3   # ดึงโค้ดจาก GitHub มาทำงาน
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18  # ติดตั้ง Node.js เวอร์ชัน 18
+
+      - name: Install dependencies
+        run: npm install  # ติดตั้ง package ทั้งหมดจาก package.json
+
+      - name: Build project
+        run: npm run build   # สั่ง Vite build → สร้าง folder dist/
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist       # อัปโหลด folder dist/ ให้ job deploy ใช้
+
+  # job ที่สอง: deploy ไป GitHub Pages
+  deploy:
+    needs: build              # รอให้ job build เสร็จก่อน
+    runs-on: ubuntu-latest    # ใช้ runner ใหม่
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}  # เก็บ URL ของ site ที่ deploy
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4  # action นี้เอาไฟล์ dist/ ไป deploy GitHub Pages
